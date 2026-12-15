@@ -1,0 +1,15 @@
+CLAUDE.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+
+# IDE
+.vscode/
+.idea/

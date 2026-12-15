@@ -377,8 +377,14 @@ def run(argv: list[str]) -> int:
     if App.send_to_running(paths):
         return 0
 
+    from PySide6.QtCore import QLibraryInfo, QTranslator
+
     from .ui import icons, style
 
+    # 標準の右クリックメニュー等を日本語にする
+    translator = QTranslator(qapp)
+    if translator.load("qtbase_ja", QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
+        qapp.installTranslator(translator)
     style.apply(qapp)
     qapp.setWindowIcon(icons.app_icon())
     install_excepthook()

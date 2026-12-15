@@ -169,6 +169,10 @@ class NUpDialog(QDialog):
         self.margin.setValue(opt.margin_mm)
         form.addRow("余白", self.margin)
         lay.addLayout(form)
+        note = QLabel("※ 面付け・分割したページでは、リンクやコメントなどの注釈は保持されません。")
+        note.setStyleSheet("color: #626264;")
+        note.setWordWrap(True)
+        lay.addWidget(note)
         lay.addWidget(_buttons(self, "面付けする"))
 
     def options(self) -> ops.NUpOptions:
@@ -196,6 +200,10 @@ class SplitDialog(QDialog):
             "並び順", [("左から右（横書き・左綴じ）", False), ("右から左（縦書き・右綴じ）", True)], False
         )
         lay.addWidget(g2)
+        note = QLabel("※ 面付け・分割したページでは、リンクやコメントなどの注釈は保持されません。")
+        note.setStyleSheet("color: #626264;")
+        note.setWordWrap(True)
+        lay.addWidget(note)
         lay.addWidget(_buttons(self, "分割する"))
 
     def values(self) -> tuple[str, bool]:

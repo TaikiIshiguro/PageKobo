@@ -40,7 +40,7 @@ def make_icon() -> Path:
 def collect_licenses() -> Path:
     out = BUILD / "licenses"
     shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)  # OneDrive 等で削除しきれない場合がある
     for pkg in LICENSE_PACKAGES:
         dist = metadata.distribution(pkg)
         files = [f for f in (dist.files or []) if "licenses/" in str(f).replace("\\", "/") or

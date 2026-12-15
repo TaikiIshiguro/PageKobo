@@ -94,7 +94,12 @@ def main() -> int:
     make_icon()
     collect_licenses()
     write_version_file()
-    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", str(ROOT / "pagekobo.spec")]
+    # OneDrive 配下だと中間ファイルがロックされて削除できないことがあるため、作業フォルダは一時領域に置く
+    import tempfile
+
+    work = Path(tempfile.gettempdir()) / "PageKobo-build"
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--workpath", str(work),
+           str(ROOT / "pagekobo.spec")]
     print(" ".join(cmd))
     return subprocess.call(cmd, cwd=ROOT)
 

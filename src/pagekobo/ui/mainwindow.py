@@ -5,11 +5,12 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, Qt, QTimer
+from PySide6.QtCore import QByteArray, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
+    QHBoxLayout,
     QFileDialog,
     QLabel,
     QMainWindow,
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QTextBrowser,
     QToolBar,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -67,7 +69,33 @@ class MainWindow(QMainWindow):
         self.splitter.setStretchFactor(1, 1)
         self.splitter.setSizes([280, 920])
         self.splitter.setChildrenCollapsible(False)
-        self.setCentralWidget(self.splitter)
+
+        # ブックマーク欄を隠したときに左端に残す細い帯（クリックで再表示）
+        self.rail = QWidget()
+        self.rail.setObjectName("paneRail")
+        rail_lay = QVBoxLayout(self.rail)
+        rail_lay.setContentsMargins(4, 6, 4, 6)
+        self.btn_expand = QToolButton()
+        self.btn_expand.setIcon(icons.icon("chevron_right"))
+        self.btn_expand.setIconSize(QSize(18, 18))
+        self.btn_expand.setToolTip("ブックマーク欄を表示（F9）")
+        self.btn_expand.setAccessibleName("ブックマーク欄を表示")
+        rail_lay.addWidget(self.btn_expand)
+        self.btn_rail_bm = QToolButton()
+        self.btn_rail_bm.setIcon(icons.icon("bookmark"))
+        self.btn_rail_bm.setIconSize(QSize(18, 18))
+        self.btn_rail_bm.setToolTip("ブックマーク欄を表示（F9）")
+        rail_lay.addWidget(self.btn_rail_bm)
+        rail_lay.addStretch()
+        self.rail.hide()
+
+        central = QWidget()
+        clay = QHBoxLayout(central)
+        clay.setContentsMargins(0, 0, 0, 0)
+        clay.setSpacing(0)
+        clay.addWidget(self.rail)
+        clay.addWidget(self.splitter, 1)
+        self.setCentralWidget(central)
 
         self._create_actions()
         self._create_menus()
@@ -297,6 +325,9 @@ class MainWindow(QMainWindow):
         self.bm_pane.addRequested.connect(self.add_bookmark)
         self.bm_pane.setTargetRequested.connect(self._set_bookmark_target)
         self.bm_pane.pagesDropped.connect(self._pages_dropped_on_bookmarks)
+        self.bm_pane.collapseRequested.connect(lambda: self.set_bookmarks_visible(False))
+        self.btn_expand.clicked.connect(lambda: self.set_bookmarks_visible(True))
+        self.btn_rail_bm.clicked.connect(lambda: self.set_bookmarks_visible(True))
 
     def _restore_settings(self) -> None:
         s = self.settings
@@ -308,8 +339,7 @@ class MainWindow(QMainWindow):
             self.set_columns(s.columns)
         self._sync_column_ui()
         show = s.show_bookmarks
-        self.bm_pane.setVisible(show)
-        self.act_show_bm.setChecked(show)
+        self.set_bookmarks_visible(show)
         geo = s.q.value("window/geometry")
         if isinstance(geo, QByteArray) and not self.app.windows:
             self.restoreGeometry(geo)
@@ -323,7 +353,7 @@ class MainWindow(QMainWindow):
         s.q.setValue("window/splitter", self.splitter.saveState())
         s.thumb_size = self.view.thumb_size
         s.columns = self.view.columns
-        s.show_bookmarks = self.bm_pane.isVisible()
+        s.show_bookmarks = not self.bm_pane.isHidden()
 
     # ================================================================ 状態表示
 
@@ -425,8 +455,14 @@ class MainWindow(QMainWindow):
             a.setChecked(a.data() == n)
 
     def toggle_bookmarks(self) -> None:
-        self.bm_pane.setVisible(not self.bm_pane.isVisible())
-        self.act_show_bm.setChecked(self.bm_pane.isVisible())
+        self.set_bookmarks_visible(self.bm_pane.isHidden())
+
+    def set_bookmarks_visible(self, show: bool) -> None:
+        self.bm_pane.setVisible(show)
+        self.rail.setVisible(not show)
+        self.act_show_bm.setChecked(show)
+        if not show and self.bm_pane.tree.hasFocus():
+            self.view.setFocus()
 
     def resizeEvent(self, e) -> None:
         super().resizeEvent(e)
@@ -786,8 +822,8 @@ class MainWindow(QMainWindow):
                     first = ops.first_target_index(bm, idx)
                     if first is not None and first <= page_i:
                         position = i + 1
-        if not self.bm_pane.isVisible():
-            self.toggle_bookmarks()
+        if self.bm_pane.isHidden():
+            self.set_bookmarks_visible(True)
         bm_id = self.doc.add_bookmark(title, target, parent_id, position if position is not None else 0)
         self.bm_pane.select(bm_id, edit=True)
 

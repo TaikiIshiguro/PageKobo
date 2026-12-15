@@ -234,6 +234,8 @@ class ThumbnailView(QListView):
         self.setSelectionRectVisible(True)
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
+        # setMovement(Static) はビューポートのドロップ受付を無効にするため、改めて有効にする
+        self.viewport().setAcceptDrops(True)
         self.setDropIndicatorShown(False)
         self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.setDefaultDropAction(Qt.DropAction.MoveAction)

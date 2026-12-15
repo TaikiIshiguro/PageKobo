@@ -37,6 +37,9 @@ _PATHS: dict[str, str] = {
     "link": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     "window": '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M3 8.5h18"/>',
     "warning": '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17v.5"/>',
+    "chevron_left": '<path d="M14.5 6l-6 6 6 6"/>',
+    "chevron_right": '<path d="M9.5 6l6 6-6 6"/>',
+    "bookmark": '<path d="M7 3.5h10V21l-5-3.8L7 21z"/>',
     "settings": '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     "app": '<rect x="5" y="2.5" width="12" height="16" rx="1.5"/><path d="M9 21.5h10.5A1.5 1.5 0 0 0 21 20V7"/><path d="M8 7h6M8 10.5h6M8 14h4"/>',
 }

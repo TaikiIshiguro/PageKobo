@@ -156,7 +156,11 @@ QMenu {{
     padding: 4px 0;
 }}
 QMenu::item {{
-    padding: 6px 28px 6px 28px;
+    padding: 6px 28px 6px 40px;
+}}
+QMenu::icon {{
+    position: absolute;
+    left: 8px;
 }}
 QMenu::item:selected {{
     background: {BLUE_100};
@@ -228,6 +232,10 @@ QToolTip {{
 #paneHeader {{
     font-weight: bold;
     padding: 8px 10px 4px 10px;
+}}
+#paneRail {{
+    background: {BG};
+    border-right: 1px solid {DIVIDER};
 }}
 #paneToolbar {{
     border: none;

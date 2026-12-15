@@ -6,9 +6,11 @@ from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QHBoxLayout,
     QLabel,
     QMenu,
     QToolBar,
+    QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -99,6 +101,7 @@ class BookmarkPane(QWidget):
     addRequested = Signal(bool)  # True=子として追加
     setTargetRequested = Signal(int)  # bm id
     pagesDropped = Signal(int, list, object, int)
+    collapseRequested = Signal()
 
     def __init__(self, doc: Document, parent=None):
         super().__init__(parent)
@@ -108,9 +111,19 @@ class BookmarkPane(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
+        head = QHBoxLayout()
+        head.setContentsMargins(0, 0, 4, 0)
         header = QLabel("ブックマーク")
         header.setObjectName("paneHeader")
-        layout.addWidget(header)
+        head.addWidget(header, 1)
+        self.btn_collapse = QToolButton()
+        self.btn_collapse.setIcon(icons.icon("chevron_left"))
+        self.btn_collapse.setIconSize(QSize(18, 18))
+        self.btn_collapse.setToolTip("ブックマーク欄を隠す（F9）")
+        self.btn_collapse.setAccessibleName("ブックマーク欄を隠す")
+        self.btn_collapse.clicked.connect(self.collapseRequested)
+        head.addWidget(self.btn_collapse)
+        layout.addLayout(head)
 
         self.tree = BookmarkTree(self)
         layout.addWidget(self.tree, 1)

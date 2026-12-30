@@ -37,3 +37,32 @@ def test_bookmark_pane_can_be_collapsed(app):
     assert w.bm_pane.isHidden() and not w.rail.isHidden() and not w.act_show_bm.isChecked()
     w.btn_expand.click()
     assert not w.bm_pane.isHidden() and w.rail.isHidden() and w.act_show_bm.isChecked()
+
+
+def test_progress_dialog_does_not_reappear_after_task(app):
+    # 回帰テスト: すぐ終わった処理の「処理中」が、直後に開いたパスワード入力の上へ遅れて表示された
+    from PySide6.QtCore import QEventLoop, QTimer
+    from PySide6.QtWidgets import QDialog, QProgressDialog
+
+    from pagekobo.ui.dialogs import run_task
+
+    w = app.new_window()
+    seen = []
+    loop = QEventLoop()
+
+    def open_file():
+        run_task(w, "読み込み中", lambda progress, cancelled: None)
+        dlg = QDialog(w)  # パスワード入力の代わり
+
+        def check():
+            seen.extend(d for d in w.findChildren(QProgressDialog) if d.isVisible())
+            dlg.reject()
+
+        QTimer.singleShot(800, check)
+        dlg.exec()
+        loop.quit()
+
+    # 実際の操作と同じく、イベント処理の中から実行する（deleteLater がすぐには働かない）
+    QTimer.singleShot(0, open_file)
+    loop.exec()
+    assert not seen

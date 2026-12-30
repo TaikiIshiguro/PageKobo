@@ -97,6 +97,7 @@ def run_task(parent: QWidget | None, label: str, fn, cancellable: bool = True):
     finally:
         QApplication.restoreOverrideCursor()
         dlg.canceled.disconnect()  # close() でも canceled が出るため
+        dlg.reset()  # 遅延表示タイマーを止める（残すと次のダイアログの上に「処理中」が出る）
         dlg.close()
         dlg.deleteLater()
         _busy = False

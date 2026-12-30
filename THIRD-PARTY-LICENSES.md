@@ -11,6 +11,9 @@
 | pypdf | PDFの編集・保存 | BSD-3-Clause | https://github.com/py-pdf/pypdf |
 | pypdfium2 | サムネイル描画（PDFiumのPythonバインディング） | Apache-2.0 または BSD-3-Clause | https://github.com/pypdfium2-team/pypdfium2 |
 | PDFium | PDF描画エンジン | BSD-3-Clause（同梱ライブラリは下記） | https://pdfium.googlesource.com/pdfium/ |
+| cryptography | パスワード付きPDFの復号（AES等） | Apache-2.0 または BSD-3-Clause | https://github.com/pyca/cryptography |
+| OpenSSL | 暗号処理（cryptography に組み込み） | Apache-2.0 | https://www.openssl.org/ |
+| cffi | cryptography が使用する C 言語連携 | MIT-0 | https://github.com/python-cffi/cffi |
 | Qt 6 | GUI | LGPL-3.0 | https://www.qt.io/ |
 | PySide6 / Shiboken6 | Qt の Python バインディング | LGPL-3.0 | https://doc.qt.io/qtforpython-6/ |
 | PyInstaller（ブートローダ） | 実行ファイル化 | GPL-2.0-or-later（ブートローダ例外付き） | https://pyinstaller.org/ |
@@ -36,6 +39,18 @@ pypdfium2 が同梱する PDFium バイナリには、以下のライブラリ�
 | libtiff | libtiff License（BSD 系） |
 | simdutf | Apache-2.0 / MIT |
 | zlib | zlib License |
+
+## cryptography に組み込まれている Rust ライブラリ
+
+| ライブラリ | ライセンス |
+|---|---|
+| asn1 | BSD-3-Clause |
+| base64 / bitflags / cfg-if / foreign-types / foreign-types-shared / itoa / libc / once_cell / portable-atomic / pyo3 / pyo3-ffi | MIT または Apache-2.0 |
+| openssl | Apache-2.0 |
+| openssl-sys / pem | MIT |
+| self_cell | Apache-2.0（GPL-2.0 との選択式。本ソフトウェアでは Apache-2.0 を選択） |
+
+各ライブラリの配布元とライセンス全文は https://crates.io/ の各ページから参照できます。
 
 ## Qt / PySide6（LGPL-3.0）について
 

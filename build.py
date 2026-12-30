@@ -21,7 +21,8 @@ BUILD = ROOT / "build"
 sys.path.insert(0, str(ROOT / "src"))
 
 # 実行ファイルに同梱するライセンス全文（パッケージ名 → 配布物内のファイル）
-LICENSE_PACKAGES = ["pypdf", "pypdfium2", "PySide6-Essentials", "shiboken6", "pyinstaller"]
+LICENSE_PACKAGES = ["pypdf", "pypdfium2", "PySide6-Essentials", "shiboken6", "pyinstaller",
+                    "cryptography", "cffi"]
 
 
 def make_icon() -> Path:

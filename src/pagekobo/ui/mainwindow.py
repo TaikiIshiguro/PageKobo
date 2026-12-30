@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSlider,
     QSplitter,
-    QTextBrowser,
     QToolBar,
     QToolButton,
     QVBoxLayout,
@@ -35,11 +34,11 @@ from . import icons, style
 from .bookmarks import BookmarkPane
 from .dialogs import (
     Busy,
+    LicenseDialog,
     NUpDialog,
     SettingsDialog,
     SplitDialog,
     SplitSaveDialog,
-    _buttons,
     ask_drop_action,
     ask_save_changes,
     run_task,
@@ -860,20 +859,4 @@ class MainWindow(QMainWindow):
     def show_licenses(self) -> None:
         from ..app import resource_path
 
-        texts = []
-        for name in ("LICENSE", "THIRD-PARTY-LICENSES.md"):
-            p = resource_path(name)
-            if p.exists():
-                texts.append(p.read_text(encoding="utf-8"))
-        dlg = QDialog(self)
-        dlg.setWindowTitle("ライセンス情報")
-        dlg.resize(720, 560)
-        lay = QVBoxLayout(dlg)
-        tb = QTextBrowser()
-        tb.setOpenExternalLinks(True)
-        tb.setMarkdown("\n\n---\n\n".join(texts) if texts else "ライセンスファイルが見つかりません。")
-        lay.addWidget(tb)
-        box = _buttons(dlg, "閉じる")
-        box.button(box.StandardButton.Cancel).hide()
-        lay.addWidget(box)
-        dlg.exec()
+        LicenseDialog(self, resource_path("")).exec()

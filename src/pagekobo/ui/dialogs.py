@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from PySide6.QtCore import QEventLoop, QThread, Qt, Signal
 from PySide6.QtWidgets import (
@@ -20,11 +21,14 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
     QMessageBox,
     QProgressDialog,
     QPushButton,
     QRadioButton,
     QSpinBox,
+    QSplitter,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
@@ -312,6 +316,65 @@ class SettingsDialog(QDialog):
     def apply(self) -> None:
         self.settings.bookmark_import = self.bm_values[self.bm_group.checkedId()]
         self.settings.confirm_overwrite = self.confirm_overwrite.isChecked()
+
+
+# ---------------------------------------------------------------- ライセンス情報
+
+
+def license_documents(base: Path) -> list[tuple[str, Path]]:
+    """(表示名, ファイル) の一覧。base は LICENSE や licenses/ が置かれたフォルダ."""
+    docs = [("頁工房（本体）", base / "LICENSE"), ("使用ライブラリの一覧", base / "THIRD-PARTY-LICENSES.md")]
+    folder = base / "licenses"
+    files = sorted((p for p in folder.rglob("*") if p.is_file()), key=lambda p: p.as_posix().lower())
+    docs += [(p.relative_to(folder).as_posix(), p) for p in files]
+    return [(name, p) for name, p in docs if p.is_file()]
+
+
+class LicenseDialog(QDialog):
+    """左の一覧で選んだライセンスの全文を右に表示する."""
+
+    def __init__(self, parent, base: Path):
+        super().__init__(parent)
+        self.setWindowTitle("ライセンス情報")
+        self.resize(960, 620)
+        self.docs = license_documents(base)
+        self.list = QListWidget()
+        self.list.setAccessibleName("ライセンスの一覧")
+        for name, _ in self.docs:
+            self.list.addItem(name)
+            self.list.item(self.list.count() - 1).setToolTip(name)
+        self.text = QTextBrowser()
+        self.text.setAccessibleName("ライセンスの全文")
+        self.text.setOpenExternalLinks(True)
+        split = QSplitter(Qt.Orientation.Horizontal)
+        split.addWidget(self.list)
+        split.addWidget(self.text)
+        split.setSizes([280, 680])
+        split.setStretchFactor(1, 1)
+        split.setChildrenCollapsible(False)
+        lay = QVBoxLayout(self)
+        lay.addWidget(split, 1)
+        box = QDialogButtonBox()
+        box.addButton("閉じる", QDialogButtonBox.ButtonRole.RejectRole)
+        box.rejected.connect(self.reject)
+        lay.addWidget(box)
+        self.list.currentRowChanged.connect(self._show)
+        if self.docs:
+            self.list.setCurrentRow(0)
+        else:
+            self.text.setPlainText("ライセンスファイルが見つかりません。")
+
+    def _show(self, row: int) -> None:
+        path = self.docs[row][1]
+        data = path.read_bytes()
+        try:
+            content = data.decode("utf-8")
+        except UnicodeDecodeError:  # FreeType のライセンス文など
+            content = data.decode("cp1252", errors="replace")
+        if path.name == "THIRD-PARTY-LICENSES.md":
+            self.text.setMarkdown(content)
+        else:
+            self.text.setPlainText(content)
 
 
 # ---------------------------------------------------------------- 確認ダイアログ

@@ -21,8 +21,9 @@ BUILD = ROOT / "build"
 sys.path.insert(0, str(ROOT / "src"))
 
 # 実行ファイルに同梱するライセンス全文（パッケージ名 → 配布物内のファイル）
-LICENSE_PACKAGES = ["pypdf", "pypdfium2", "PySide6-Essentials", "shiboken6", "pyinstaller",
-                    "cryptography", "cffi"]
+# Qt / PySide6 / Shiboken6 は配布物に商用ライセンスの文面しか入っていないため、
+# 適用する LGPL-3.0（と、その前提の GPL-3.0）の全文を licenses/ に置いて同梱する
+LICENSE_PACKAGES = ["pypdf", "pypdfium2", "pyinstaller", "cryptography", "cffi"]
 
 
 def make_icon() -> Path:
@@ -42,6 +43,7 @@ def collect_licenses() -> Path:
     out = BUILD / "licenses"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)  # OneDrive 等で削除しきれない場合がある
+    shutil.copytree(ROOT / "licenses", out, dirs_exist_ok=True)
     for pkg in LICENSE_PACKAGES:
         dist = metadata.distribution(pkg)
         files = [f for f in (dist.files or []) if "licenses/" in str(f).replace("\\", "/") or

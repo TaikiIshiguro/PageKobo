@@ -66,3 +66,18 @@ def test_progress_dialog_does_not_reappear_after_task(app):
     QTimer.singleShot(0, open_file)
     loop.exec()
     assert not seen
+
+
+def test_license_dialog_shows_full_texts(app):
+    from pagekobo.app import resource_path
+    from pagekobo.ui.dialogs import LicenseDialog
+
+    dlg = LicenseDialog(app.new_window(), resource_path(""))
+    names = [name for name, _ in dlg.docs]
+    for name, phrase in (
+        ("頁工房（本体）", "MIT License"),
+        ("Qt-PySide6/LGPL-3.0.txt", "GNU LESSER GENERAL PUBLIC LICENSE"),
+        ("Qt-PySide6/GPL-3.0.txt", "END OF TERMS AND CONDITIONS"),
+    ):
+        dlg.list.setCurrentRow(names.index(name))
+        assert phrase in dlg.text.toPlainText()

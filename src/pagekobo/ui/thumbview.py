@@ -19,12 +19,12 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QColor, QDrag, QFont, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QDrag, QFont, QFontMetrics, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QAbstractItemView, QListView, QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
 from ..document import Document
 from ..geometry import rotated_size
-from ..model import display_size
+from ..model import display_size, origin_text, origins
 from ..render import Renderer
 from . import icons, style
 
@@ -32,7 +32,8 @@ MIME_PAGES = "application/x-pagekobo-pages"
 NODE_ROLE = Qt.ItemDataRole.UserRole + 1
 
 PAD = 8  # 項目の内側余白
-LABEL_H = 26  # ページ番号の高さ
+LINE_H = 18  # ラベル1行の高さ
+LABEL_H = 3 * LINE_H + 8  # ページ番号・元ファイル名・元ページ番号の3行
 ICON_D = 28  # ホバーアイコンの直径
 MIN_THUMB, MAX_THUMB = 64, 480
 
@@ -83,9 +84,12 @@ class PageListModel(QAbstractListModel):
             from ..geometry import paper_name
 
             w, h = display_size(self.doc.pages[index.row()])
-            return f"{index.row() + 1} ページ（{paper_name(w, h)}）"
+            lines = [f"{index.row() + 1} ページ（{paper_name(w, h)}）"]
+            lines += [f"元：{s.filename} の {i + 1} ページ" for s, i in origins(self.doc.pages[index.row()])]
+            return "\n".join(lines)
         if role == Qt.ItemDataRole.AccessibleTextRole:
-            return f"{index.row() + 1} ページ"
+            name, page = origin_text(self.doc.pages[index.row()])
+            return f"{index.row() + 1} ページ、{name} {page}".rstrip()
         return None
 
     def flags(self, index: QModelIndex):
@@ -178,12 +182,22 @@ class ThumbDelegate(QStyledItemDelegate):
         p.drawRect(pr)
 
         # ページ番号
-        label = QRectF(item.x(), pr.bottom() + 4, item.width(), LABEL_H - 6)
+        label = QRectF(item.x() + 4, pr.bottom() + 4, item.width() - 8, LINE_H)
         font = QFont(option.font)
         font.setBold(selected)
         p.setFont(font)
         p.setPen(QColor(style.BLUE_900 if selected else style.TEXT))
         p.drawText(label, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, index.data())
+
+        # 元ファイル名と元のページ番号（ファイル名は末尾の違いも分かるよう中央を省略）
+        small = QFont(option.font)
+        small.setPointSizeF(max(7.5, small.pointSizeF() * 0.85))
+        p.setFont(small)
+        p.setPen(QColor(style.TEXT if selected else style.TEXT_SUB))
+        fm = QFontMetrics(small)
+        for text, mode in zip(origin_text(node), (Qt.TextElideMode.ElideMiddle, Qt.TextElideMode.ElideRight)):
+            label.translate(0, LINE_H)
+            p.drawText(label, Qt.AlignmentFlag.AlignCenter, fm.elidedText(text, mode, int(label.width())))
 
         # ホバー時の回転・削除アイコン
         if hover and self.view.thumb_size >= 96:

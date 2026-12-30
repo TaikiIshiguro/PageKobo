@@ -67,6 +67,7 @@ class Source:
         self.id = next(_source_ids)
         self.path = os.path.abspath(path)
         self.name = Path(path).stem
+        self.filename = Path(path).name
         self.password = password
         self.work_path = str(work_dir() / f"{uuid.uuid4().hex}.pdf")
         shutil.copyfile(self.path, self.work_path)

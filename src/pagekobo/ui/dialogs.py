@@ -301,8 +301,7 @@ class SettingsDialog(QDialog):
         g, self.bm_group, self.bm_values = _radio_group(
             "ファイルを挿入・結合するときのブックマーク",
             [
-                ("ファイル名のブックマークの下にまとめる", "wrap"),
-                ("そのまま取り込む", "flat"),
+                ("元のPDFにあるブックマークを取り込む", "flat"),
                 ("取り込まない", "none"),
             ],
             settings.bookmark_import,

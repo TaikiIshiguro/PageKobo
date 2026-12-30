@@ -115,6 +115,26 @@ def sources_of(node: PageNode) -> Iterator["Source"]:
             yield from sources_of(p.node)
 
 
+def origins(node: PageNode) -> list[tuple["Source", int]]:
+    """元になった (PDF, 0始まりのページ番号) を重複なしで返す。白紙ページなら空."""
+    if isinstance(node, Leaf):
+        return [(node.source, node.index)]
+    if isinstance(node, Crop):
+        return origins(node.inner)
+    return list(dict.fromkeys(o for p in node.items for o in origins(p.node)))
+
+
+def origin_text(node: PageNode) -> tuple[str, str]:
+    """サムネイルに出す (元ファイル名, 元のページ番号)."""
+    found = origins(node)
+    if not found:
+        return "白紙ページ", ""
+    files = list(dict.fromkeys(s.filename for s, _ in found))
+    if len(files) > 1:
+        return f"{files[0]} ほか{len(files) - 1}件", "複数ファイル"
+    return files[0], "元 p." + ", ".join(str(i + 1) for _, i in found)
+
+
 # ---------------------------------------------------------------- bookmarks
 
 

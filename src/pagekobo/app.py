@@ -79,8 +79,9 @@ class Settings:
 
     @property
     def bookmark_import(self) -> str:
-        v = self._get("edit/bookmark_import", "wrap", str)
-        return v if v in ("wrap", "flat", "none") else "wrap"
+        # 旧版の "wrap"（ファイル名のブックマークを自動作成）は廃止。保存済みなら "flat" として扱う
+        v = self._get("edit/bookmark_import", "flat", str)
+        return v if v in ("flat", "none") else "flat"
 
     @bookmark_import.setter
     def bookmark_import(self, v: str) -> None:
@@ -223,18 +224,14 @@ class App(QObject):
         return loaded
 
     def import_pages(self, sources: list[Source], mode: str | None = None) -> tuple[list[PageNode], list[Bookmark]]:
-        """読み込んだファイル群をページ列とブックマークに変換する（mode: wrap/flat/none）."""
+        """読み込んだファイル群をページ列とブックマークに変換する（mode: flat/none）."""
         mode = mode or self.settings.bookmark_import
         pages: list[PageNode] = []
         bookmarks: list[Bookmark] = []
         for s in sources:
             leaves, bms = s.make_pages()
             pages.extend(leaves)
-            if not leaves:
-                continue
-            if mode == "wrap":
-                bookmarks.append(Bookmark(s.name, leaves[0].uid, bms, expanded=False))
-            elif mode == "flat":
+            if mode == "flat":
                 bookmarks.extend(bms)
         return pages, bookmarks
 

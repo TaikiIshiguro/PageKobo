@@ -81,3 +81,45 @@ def test_license_dialog_shows_full_texts(app):
     ):
         dlg.list.setCurrentRow(names.index(name))
         assert phrase in dlg.text.toPlainText()
+
+
+def _pdf(path, pages, outline=None):
+    from pypdf import PdfWriter
+
+    w = PdfWriter()
+    for _ in range(pages):
+        w.add_blank_page(200, 300)
+    if outline:
+        w.add_outline_item(title=outline, page_number=1)
+    w.write(str(path))
+    return str(path)
+
+
+def test_opening_multiple_files_creates_no_filename_bookmarks(app, tmp_path):
+    paths = [_pdf(tmp_path / "a.pdf", 2, "元からある章"), _pdf(tmp_path / "b.pdf", 2)]
+    app.settings.q.setValue("edit/bookmark_import", "wrap")  # 旧版の設定が残っていても作らない
+    w = app.new_window()
+    app.open_paths(paths, w)
+    assert len(w.doc.pages) == 4
+    assert [b.title for b in w.doc.bookmarks] == ["元からある章"]
+    assert w.doc.bookmarks[0].target == w.doc.pages[1].uid
+    w.doc._saved_marker = w.doc._marker  # 終了時の保存確認を出さない
+
+
+def test_origin_label(app, tmp_path):
+    from pagekobo.model import Composite, Crop, Leaf, Placement, origin_text
+    from pagekobo.pdfio import Source
+
+    a, b = (Source(_pdf(tmp_path / n, 3)) for n in ("a.pdf", "b.pdf"))
+    p2 = Leaf(a, 1, rotation=90)
+    assert origin_text(p2) == ("a.pdf", "元 p.2")
+    assert origin_text(Crop(p2, (0, 0, 10, 10))) == ("a.pdf", "元 p.2")
+
+    def nup(*nodes):
+        return Composite(400, 300, tuple(Placement(n, 1, 0, 0) for n in nodes))
+
+    assert origin_text(nup(p2, Leaf(a, 2))) == ("a.pdf", "元 p.2, 3")
+    assert origin_text(nup(p2, Leaf(b, 0))) == ("a.pdf ほか1件", "複数ファイル")
+    assert origin_text(nup()) == ("白紙ページ", "")
+    a.close()
+    b.close()

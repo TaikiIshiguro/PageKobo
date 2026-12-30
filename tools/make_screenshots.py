@@ -145,7 +145,7 @@ def main() -> None:
     def crop_view(name: str) -> None:
         img = w.grab()
         origin = w.view.viewport().mapTo(w, QPoint(0, 0))
-        img.copy(origin.x(), origin.y(), 735, 250).save(str(OUT / name))
+        img.copy(origin.x(), origin.y(), 735, 235).save(str(OUT / name))
         print("saved", OUT / name)
 
     # 1. メイン画面
